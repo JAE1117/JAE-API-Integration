@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic User Management</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #f4f4f4; }
+        input, button { margin-top: 10px; padding: 8px; }
+    </style>
+</head>
+<body>
+    <h1>Dynamic User Management</h1>
+    
+    <!-- Search Bar -->
+    <input type="text" id="search" placeholder="Search users by name..." onkeyup="searchUsers()">
+    
+    <!-- User Table -->
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>City</th>
+                <!-- <th>Actions</th> -->
+            </tr>
+        </thead>
+        <tbody id="user-table"></tbody>
+    </table>
+
+    <script>
+        const usersApiUrl = 'https://jsonplaceholder.typicode.com/users';
+        let users = [];
+    
+        function fetchUsers(){
+            fetch(usersApiUrl)
+                .then(response => response.json())
+                .then(data => {
+                    users = data;
+                    displayUsers(users);
+                });
+        }
+
+        function displayUsers(displayUsers){
+            const table = document.getElementById('user-table');
+            table.innerHTML = '';
+            displayUsers.forEach(user => {
+                //console.log(user);
+                const row = `
+                <tr>
+                    <td>${user.id}</td>
+                    <td><a href='user-details.html?id=${user.id}'>${user.name}</a></td>
+                    <td>${user.username}</td>
+                    <td>${user.email}</td>
+                    <td>${user.address.city}</td>  
+                </tr>`;
+                table.innerHTML += row;
+            })
+        }
+
+        //displayUsers();
+
+        function searchUsers(){
+            const search = document.getElementById('search');            
+            const searchTerm = search.value.trim();
+            if(searchTerm.length >= 1){
+                fetch(`${usersApiUrl}?name=${searchTerm}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        filteredUsers = data;
+                        displayUsers(filteredUsers);
+                    })
+            }
+
+            else{
+                displayUsers(users);
+            }
+        }
+
+        fetchUsers();
+    </script>
+</body>
+</html>
